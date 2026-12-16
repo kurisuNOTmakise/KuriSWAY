@@ -30,7 +30,8 @@ static void app_activate(GApplication *app , gpointer *user_data){
     	gtk_layer_set_anchor(GTK_WINDOW(win),GTK_LAYER_SHELL_EDGE_TOP,TRUE);
 	gtk_layer_set_anchor(GTK_WINDOW(win),GTK_LAYER_SHELL_EDGE_LEFT,TRUE);
 	gtk_layer_set_anchor(GTK_WINDOW(win),GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
-
+	
+	gtk_layer_auto_exclusive_zone_enable(GTK_WINDOW(win));
  
   	box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,MENU_BAR);
 	gtk_box_set_homogeneous(GTK_BOX(box),TRUE);
