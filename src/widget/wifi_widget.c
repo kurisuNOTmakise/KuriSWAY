@@ -2,12 +2,11 @@
 #include <gtk4-layer-shell.h>
 
 void airplane_button(GtkButton *airplane_button);
-void wifi_list_name(GtkWidget *list);
-
-static gboolean _test_switch(GtkSwitch *widget,gboolean state,gpointer user_data){
-
+	
+static gboolean _test_switch(GtkSwitch *widget,gboolean state,gpointer *user_data){
+	
 	if(state){
-		g_print("ON\n");
+		g_print("ON\n");	
 	}
 	else{
 		g_print("OFF\n");
@@ -20,7 +19,7 @@ void activate_panel(GtkApplication *wifi_panel,gpointer *user_data){
 	GtkWidget *wifi_widget=gtk_application_window_new(wifi_panel);
 
 	gtk_window_set_title(GTK_WINDOW(wifi_widget),"Wifi Panel");
-	gtk_window_set_default_size(GTK_WINDOW(wifi_widget),350,280);	
+	//gtk_window_set_default_size(GTK_WINDOW(wifi_widget),350,280);	
 	GtkWindow *wifi_window=GTK_WINDOW(wifi_widget);
 	
 	//Creating essential layer for the panel
@@ -31,8 +30,9 @@ void activate_panel(GtkApplication *wifi_panel,gpointer *user_data){
 	
 	//Creating anchor on top right cuz the panel will be there
 	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_TOP,TRUE);
-	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
-	
+/*	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
+	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);*/
+		
 	//box
 	GtkWidget *box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,2);	
 	gtk_box_set_homogeneous(GTK_BOX(box),TRUE);
@@ -51,10 +51,29 @@ void activate_panel(GtkApplication *wifi_panel,gpointer *user_data){
 	//g_signal is used to call function to gtk
 
 	g_signal_connect(toogle_switch,"state-set",G_CALLBACK(_test_switch),NULL);
-
+	
+	//appending a the text label and the switch button to the panel
 	gtk_box_append(GTK_BOX(box),text_label);
 	gtk_box_append(GTK_BOX(box),toogle_switch);
+	
+	//Creating the second windows for the wifi lists
+	
+	GtkWidget *win2=gtk_application_window_new(wifi_panel);
+	
+	gtk_window_set_default_size(GTK_WINDOW(win2),350,280);
+	GtkWindow *wifi_list_window=GTK_WINDOW(win2);	
+	
+	gtk_layer_init_for_window(wifi_list_window);
+	gtk_layer_set_layer(wifi_list_window,GTK_LAYER_SHELL_LAYER_TOP);
+	gtk_layer_auto_exclusive_zone_enable(wifi_list_window);
+
+	gtk_layer_set_anchor(wifi_list_window,GTK_LAYER_SHELL_EDGE_TOP,TRUE);
+
+	GtkWidget *label=gtk_label_new("test");
+	gtk_window_set_child(GTK_WINDOW(win2),label);
+	
 	gtk_window_present(GTK_WINDOW(wifi_widget));
+	gtk_window_present(GTK_WINDOW(win2));
 }
 
 int main(int narg , char *carg[]){
