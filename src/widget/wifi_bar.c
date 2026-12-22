@@ -1,12 +1,13 @@
 #include <gtk/gtk.h>
 #include <gtk4-layer-shell.h>
+#include <unistd.h>
 
 void airplane_button(GtkButton *airplane_button);
 	
 static gboolean _test_switch(GtkSwitch *widget,gboolean state,gpointer *user_data){
 	
 	if(state){
-		g_print("ON\n");	
+		g_print("ON\n");			
 	}
 	else{
 		g_print("OFF\n");
