@@ -1,6 +1,12 @@
 #include <gtk/gtk.h>
 #include <gtk4-layer-shell.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
+
+#define NUM_LIST 20
+#define BUFF 450
 
 typedef struct{
 	GtkApplication *wifi_panel;
@@ -8,6 +14,8 @@ typedef struct{
 }wifi_part;
 
 void airplane_button(GtkButton *airplane_button);
+
+void active_wifi(GtkButton *wifi_connected);
 
 static void destroy_wifi_part(GtkApplication *App,gpointer user_data){
 	wifi_part *wifi_info=(wifi_part *)user_data;
@@ -60,15 +68,12 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 	//Creating anchor on top right cuz the panel will be there
 	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_TOP,TRUE);
 /*	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
-	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);*/
-		
-	//box
-	GtkWidget *box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,2);	
-	gtk_box_set_homogeneous(GTK_BOX(box),TRUE);
+	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);*/	
 	
 	//text label
-	GtkWidget *text_label=gtk_label_new("WIFI");
+	GtkWidget *text_label=gtk_label_new("WIFI      ");
 	
+	//Switch button 
 	GtkWidget *sw=gtk_switch_new();
 	gtk_widget_set_halign(sw,GTK_ALIGN_CENTER);
 	gtk_widget_set_valign(sw,GTK_ALIGN_CENTER);
@@ -76,12 +81,39 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 	gtk_switch_set_active(GTK_SWITCH(sw),TRUE);
 	
 	//g_signal is used to call function to gtk
-
 	g_signal_connect(sw,"state-set",G_CALLBACK(_test_switch),wifi_info);
-		
+
+	//connect button 
+
+	FILE *fd_list; 
+	char filename[NUM_LIST][BUFF];
+	int i=0;
+
+	if((fd_list=fopen("wifi_list","r+"))==NULL){
+		perror("opening");
+		exit(-1);
+	}
+
+	while(i<NUM_LIST && fgets(filename[i],sizeof(filename[i]),fd_list)!=NULL) {
+		i++;
+	}
 	//appending a the text label and the switch button to the panel
+	
+	fclose(fd_list);
+	GtkWidget *wifi_name[20];
+	
+	GtkWidget *list_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,i);
+
+	
+	//creating the box
+	GtkWidget *box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,2);
+	gtk_box_set_homogeneous(GTK_BOX(box),TRUE);
+
+	//appending a the text label and the switch button to the panel
+
 	gtk_box_append(GTK_BOX(box),text_label);
 	gtk_box_append(GTK_BOX(box),sw);
+	
 	gtk_window_set_child(GTK_WINDOW(wifi_widget),box);	
 	gtk_window_present(GTK_WINDOW(wifi_widget));
 }
