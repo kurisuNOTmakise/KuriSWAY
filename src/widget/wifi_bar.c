@@ -49,9 +49,9 @@ static gboolean _test_switch(GObject *object ,GParamSpec *pspec,gpointer user_da
 			GtkWidget *rows_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,6);
 
 			char line[BUFF];
-			int i=0;
+			int count=0;
 			
-			FILE *fd_list=fopen("wifi_list","r");
+			FILE *fd_list=fopen("/usr/share/kurisway/wifi_list","r");
 			
 			if(fd_list==NULL){
 				perror("opening wifi_list");
