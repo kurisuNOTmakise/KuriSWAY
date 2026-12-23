@@ -55,7 +55,6 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 
 	GtkWidget *wifi_widget=gtk_application_window_new(wifi_panel);
 
-	gtk_window_set_title(GTK_WINDOW(wifi_widget),"Wifi Panel");
 	//gtk_window_set_default_size(GTK_WINDOW(wifi_widget),350,280);	
 	GtkWindow *wifi_window=GTK_WINDOW(wifi_widget);
 	
@@ -67,8 +66,8 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 	
 	//Creating anchor on top right cuz the panel will be there
 	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_TOP,TRUE);
-/*	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
-	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);*/	
+	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
+	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);	
 	
 	//text label
 	GtkWidget *text_label=gtk_label_new("WIFI      ");
@@ -103,6 +102,8 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 	GtkWidget *wifi_name[20];
 	
 	GtkWidget *list_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,i);
+	for(int j=0;j<i;j++) wifi_name[j]=gtk_label_new(filename[j]);
+	for(int j=0;j<i;j++) gtk_box_append(GTK_BOX(list_box),wifi_name[j]);
 
 	
 	//creating the box
@@ -113,6 +114,7 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 
 	gtk_box_append(GTK_BOX(box),text_label);
 	gtk_box_append(GTK_BOX(box),sw);
+	gtk_box_append(GTK_BOX(box),list_box);
 	
 	gtk_window_set_child(GTK_WINDOW(wifi_widget),box);	
 	gtk_window_present(GTK_WINDOW(wifi_widget));
