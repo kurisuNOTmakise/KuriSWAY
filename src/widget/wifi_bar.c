@@ -15,7 +15,11 @@ typedef struct{
 
 void airplane_button(GtkButton *airplane_button);
 
-void active_wifi(GtkButton *wifi_connected);
+void activate_wifi(GtkButton *wifi_connected,gpointer user_data){
+	(void)wifi_connected;
+	(void)user_data;
+	
+}		
 
 static void destroy_wifi_part(GtkApplication *App,gpointer user_data){
 	wifi_part *wifi_info=(wifi_part *)user_data;
@@ -32,19 +36,43 @@ static gboolean _test_switch(GObject *object ,GParamSpec *pspec,gpointer user_da
 			wifi_info->wifi_widget=gtk_application_window_new(wifi_info->wifi_panel);
 			gtk_window_set_default_size(GTK_WINDOW(wifi_info->wifi_widget),350,250);
 			
+			FILE *fd_list; 
+			char filename[NUM_LIST][BUFF];
+			char buff[BUFF];
+			int i=0;
 
+			if((fd_list=fopen("wifi_list","r+"))==NULL){
+				perror("opening");
+				exit(-1);
+			}
+			while(i<NUM_LIST && fgets(filename[i],sizeof(filename[i]),fd_list)!=NULL) i++;
+				
+			GtkWidget *list_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,i);
+	
+			GtkWidget *connexion_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,i);
+			GtkWidget *activate_button[NUM_LIST];
+			fclose(fd_list);
+			GtkWidget *wifi_name[20];
+	
+			//creating the label for the name;
 
-			GtkWidget *list_box=gtk_box_new(GTK_ORIENTATION,i);
+			for(int j=0;j<i;j++){
+				sprintf(buff,"   %s\t",filename[j]);
+				wifi_name[j]=gtk_label_new(buff);
+			//appending the label into the list menu
+				gtk_box_append(GTK_BOX(list_box),wifi_name[j]);
+			//creating button for wifi activation 
+				activate_button[j]=gtk_button_new_with_label("connect");
+				g_signal_connect(activate_button,"activate",G_CALLBACK(activate_wifi),NULL);
+				gtk_box_append(GTK_BOX(connexion_box),activate_button[j]);
+			}
 
-			GtkWidget *connection_box=gtk_box_new(GTK_ORIENTATION,i);
-
-			GtkWidget *menu_box=gtk_box_new(GTK_ORIENTATION,2);
-
-
-			
-			
+			GtkWidget *menu_box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,2);
 			g_signal_connect(wifi_info->wifi_widget,"destroy",G_CALLBACK(destroy_wifi_part),wifi_info);
-			gtk_window_set_child(GTK_WINDOW(wifi_info->wifi_widget),list_box);
+
+			gtk_box_append(GTK_BOX(menu_box),list_box);
+			gtk_box_append(GTK_BOX(menu_box),connexion_box);
+			gtk_window_set_child(GTK_WINDOW(wifi_info->wifi_widget),menu_box);
 			gtk_window_present(GTK_WINDOW(wifi_info->wifi_widget));
 		}
 	}
@@ -90,30 +118,6 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 	
 	//g_signal is used to call function to gtk
 	g_signal_connect(sw,"state-set",G_CALLBACK(_test_switch),wifi_info);
-
-	//connect button 
-
-	FILE *fd_list; 
-	char filename[NUM_LIST][BUFF];
-	int i=0;
-
-	if((fd_list=fopen("wifi_list","r+"))==NULL){
-		perror("opening");
-		exit(-1);
-	}
-
-	while(i<NUM_LIST && fgets(filename[i],sizeof(filename[i]),fd_list)!=NULL) {
-		i++;
-	}
-	//appending a the text label and the switch button to the panel
-	
-	fclose(fd_list);
-	GtkWidget *wifi_name[20];
-	
-	GtkWidget *list_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,i);
-	for(int j=0;j<i;j++) wifi_name[j]=gtk_label_new(filename[j]);
-	for(int j=0;j<i;j++) gtk_box_append(GTK_BOX(list_box),wifi_name[j]);
-
 	
 	//creating the box
 	GtkWidget *box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,2);
@@ -123,7 +127,6 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 
 	gtk_box_append(GTK_BOX(box),text_label);
 	gtk_box_append(GTK_BOX(box),sw);
-	gtk_box_append(GTK_BOX(box),list_box);
 	
 	gtk_window_set_child(GTK_WINDOW(wifi_widget),box);	
 	gtk_window_present(GTK_WINDOW(wifi_widget));
