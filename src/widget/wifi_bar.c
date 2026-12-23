@@ -6,7 +6,7 @@
 #include <unistd.h>
 
 #define NUM_LIST 20
-#define BUFF 450
+#define BUFF 1000
 
 typedef struct{
 	GtkApplication *wifi_panel;
@@ -17,11 +17,19 @@ void airplane_button(GtkButton *airplane_button);
 
 void activate_wifi(GtkButton *wifi_connected,gpointer user_data){
 	(void)wifi_connected;
-	(void)user_data;
-	
+	const char *id=(const char *)user_data;
+	g_print("Connect clicked for :%s\n",id ?id : "(unknown)");
+
+	GError *error=NULL;
+	char *argv[] = { "kitty", NULL };
+        if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &error)) {
+                g_printerr("g_spawn_async failed: %s\n", error->message);
+                g_error_free(error);
+        }
 }		
 
 static void destroy_wifi_part(GtkApplication *App,gpointer user_data){
+	(void)App;
 	wifi_part *wifi_info=(wifi_part *)user_data;
 	wifi_info->wifi_widget=NULL;
 }
@@ -35,45 +43,50 @@ static gboolean _test_switch(GObject *object ,GParamSpec *pspec,gpointer user_da
 		if(wifi_info->wifi_widget==NULL){
 			wifi_info->wifi_widget=gtk_application_window_new(wifi_info->wifi_panel);
 			gtk_window_set_default_size(GTK_WINDOW(wifi_info->wifi_widget),350,250);
-			
-			FILE *fd_list; 
-			char filename[NUM_LIST][BUFF];
-			char buff[BUFF];
-			int i=0;
+				
+			//the main box that contains every option		
+	
+			GtkWidget *rows_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,6);
 
-			if((fd_list=fopen("wifi_list","r+"))==NULL){
-				perror("opening");
+			char line[BUFF];
+			int i=0;
+			
+			FILE *fd_list=fopen("wifi_list","r");
+			
+			if(fd_list==NULL){
+				perror("opening wifi_list");
 				exit(-1);
 			}
-			while(i<NUM_LIST && fgets(filename[i],sizeof(filename[i]),fd_list)!=NULL) i++;
+			while(count <NUM_LIST && fgets(line,sizeof(line),fd_list)!=NULL){	
+				line[strcspn(line,"\r\n")]='\0';
+				if(line[0]=='\0') continue;
+				//using g_strdup to copy strings to line from a char *
+				char *id=g_strdup(line);
+
+				GtkWidget *row=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,12);
+				GtkWidget *label=gtk_label_new(id);
+				GtkWidget *btn=gtk_button_new_with_label("connect");
+
+				gtk_widget_set_hexpand(label,TRUE);
+				gtk_label_set_xalign(GTK_LABEL(label),0.0f);
 				
-			GtkWidget *list_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,i);
-	
-			GtkWidget *connexion_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,i);
-			GtkWidget *activate_button[NUM_LIST];
-			fclose(fd_list);
-			GtkWidget *wifi_name[20];
-	
-			//creating the label for the name;
+				g_signal_connect(btn,"clicked",G_CALLBACK(activate_wifi),id);
+				g_object_set_data_full(G_OBJECT(btn),"id",id,g_free);
 
-			for(int j=0;j<i;j++){
-				sprintf(buff,"   %s\t",filename[j]);
-				wifi_name[j]=gtk_label_new(buff);
-			//appending the label into the list menu
-				gtk_box_append(GTK_BOX(list_box),wifi_name[j]);
-			//creating button for wifi activation 
-				activate_button[j]=gtk_button_new_with_label("connect");
-				g_signal_connect(activate_button,"activate",G_CALLBACK(activate_wifi),NULL);
-				gtk_box_append(GTK_BOX(connexion_box),activate_button[j]);
+				gtk_box_append(GTK_BOX(row),label);
+				gtk_box_append(GTK_BOX(row),btn);
+				gtk_box_append(GTK_BOX(rows_box),row);
+					
+				count++;
+				
 			}
-
-			GtkWidget *menu_box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,2);
+				
+	
+			fclose(fd_list);
+	
 			g_signal_connect(wifi_info->wifi_widget,"destroy",G_CALLBACK(destroy_wifi_part),wifi_info);
-
-			gtk_box_append(GTK_BOX(menu_box),list_box);
-			gtk_box_append(GTK_BOX(menu_box),connexion_box);
-			gtk_window_set_child(GTK_WINDOW(wifi_info->wifi_widget),menu_box);
-			gtk_window_present(GTK_WINDOW(wifi_info->wifi_widget));
+			gtk_window_set_child(GTK_WINDOW(wifi_info->wifi_widget), rows_box);
+        		gtk_window_present(GTK_WINDOW(wifi_info->wifi_widget));
 		}
 	}
 
@@ -107,7 +120,7 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 	//gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);	
 	
 	//text label
-	GtkWidget *text_label=gtk_label_new("WIFI      ");
+	GtkWidget *text_label=gtk_label_new("WIFI");
 	
 	//Switch button 
 	GtkWidget *sw=gtk_switch_new();
@@ -120,7 +133,7 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 	g_signal_connect(sw,"state-set",G_CALLBACK(_test_switch),wifi_info);
 	
 	//creating the box
-	GtkWidget *box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,2);
+	GtkWidget *box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,8);
 	gtk_box_set_homogeneous(GTK_BOX(box),TRUE);
 
 	//appending a the text label and the switch button to the panel
