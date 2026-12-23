@@ -33,7 +33,7 @@ void activate_panel(GtkApplication *battery_percentage,gpointer user_data){
 	fclose(fd);
 	char label_text[100];
 	
-	sprintf(label_text,"Battery = %s %",percentage);
+	sprintf(label_text,"Battery = %s %%",percentage);
 
 	GtkWidget *label=gtk_label_new(label_text);
 	
