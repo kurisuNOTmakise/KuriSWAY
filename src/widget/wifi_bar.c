@@ -30,12 +30,21 @@ static gboolean _test_switch(GObject *object ,GParamSpec *pspec,gpointer user_da
 	if(is_active){
 		if(wifi_info->wifi_widget==NULL){
 			wifi_info->wifi_widget=gtk_application_window_new(wifi_info->wifi_panel);
-			gtk_window_set_default_size(GTK_WINDOW(wifi_info->wifi_widget),200,150);
+			gtk_window_set_default_size(GTK_WINDOW(wifi_info->wifi_widget),350,250);
+			
 
-			GtkWidget *label=gtk_label_new("Test");
+
+			GtkWidget *list_box=gtk_box_new(GTK_ORIENTATION,i);
+
+			GtkWidget *connection_box=gtk_box_new(GTK_ORIENTATION,i);
+
+			GtkWidget *menu_box=gtk_box_new(GTK_ORIENTATION,2);
+
+
+			
 			
 			g_signal_connect(wifi_info->wifi_widget,"destroy",G_CALLBACK(destroy_wifi_part),wifi_info);
-			gtk_window_set_child(GTK_WINDOW(wifi_info->wifi_widget),label);
+			gtk_window_set_child(GTK_WINDOW(wifi_info->wifi_widget),list_box);
 			gtk_window_present(GTK_WINDOW(wifi_info->wifi_widget));
 		}
 	}
