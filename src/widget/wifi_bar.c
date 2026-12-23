@@ -2,48 +2,48 @@
 #include <gtk4-layer-shell.h>
 #include <unistd.h>
 
-
 typedef struct{
 	GtkApplication *wifi_panel;
-	GtkWidget *wifi_list;
-}wifi_data;
-
-static void destroy_wifi_data(GtkWidget *wifi_panel,gpointer user_data){
-	wifi_data *data=(wifi_data *)user_data;
-	data->wifi_list=NULL;
-}
+	GtkWidget *wifi_widget;
+}wifi_part;
 
 void airplane_button(GtkButton *airplane_button);
+
+static void destroy_wifi_part(GtkApplication *App,gpointer user_data){
+	wifi_part *wifi_info=(wifi_part *)user_data;
+	wifi_info->wifi_widget=NULL;
+}
 	
-static gboolean _test_switch(GObject *object,GParamSpec *pspec , GtkSwitch *widget,gboolean state,gpointer user_data){
-	GtkSwitch *sw=GTK_SWITCH(object);	
-	wifi_data *data=(wifi_data *)user_data;	
+static gboolean _test_switch(GObject *object ,GParamSpec *pspec,gpointer user_data){
+	GtkSwitch *switch_button=GTK_SWITCH(object);
+	wifi_part *wifi_info=(wifi_part *)user_data;
+	gboolean is_active = gtk_switch_get_active(switch_button);
 
-	if(gtk_switch_get_active(sw)){
-		if(data->wifi_list==NULL){
-			data->wifi_list=gtk_application_window_new(data->wifi_panel);
-			gtk_window_set_default_size(GTK_WINDOW(data->wifi_list),250,150);
+	if(is_active){
+		if(wifi_info->wifi_widget==NULL){
+			wifi_info->wifi_widget=gtk_application_window_new(wifi_info->wifi_panel);
+			gtk_window_set_default_size(GTK_WINDOW(wifi_info->wifi_widget),200,150);
+
+			GtkWidget *label=gtk_label_new("Test");
 			
-			GtkWidget *label=gtk_label_new("test");
-			gtk_window_set_child(GTK_WINDOW(data->wifi_list),label);
-
-			g_signal_connect(data->wifi_list,"destroy",G_CALLBACK(destroy_wifi_data),data);
-
-			gtk_window_present(GTK_WINDOW(data->wifi_list));
+			g_signal_connect(wifi_info->wifi_widget,"destroy",G_CALLBACK(destroy_wifi_part),wifi_info);
+			gtk_window_set_child(GTK_WINDOW(wifi_info->wifi_widget),label);
+			gtk_window_present(GTK_WINDOW(wifi_info->wifi_widget));
 		}
 	}
 
 	else{
-		if(data->wifi_list!=NULL){
-			gtk_window_destroy(GTK_WINDOW(data->wifi_list));
-			data->wifi_panel=NULL;
+		if(wifi_info->wifi_widget!=NULL){
+			gtk_window_destroy(GTK_WINDOW(wifi_info->wifi_widget));
+			wifi_info->wifi_widget=NULL;
 		}
 	}
+	return FALSE;
 }
 
 void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
-	wifi_data *data=(wifi_data *)user_data;
-	data->wifi_panel=wifi_panel;
+	wifi_part *wifi_info=(wifi_part *)user_data;
+	wifi_info->wifi_panel=wifi_panel;
 
 	GtkWidget *wifi_widget=gtk_application_window_new(wifi_panel);
 
@@ -77,7 +77,7 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 	
 	//g_signal is used to call function to gtk
 
-	g_signal_connect(sw,"state-set",G_CALLBACK(_test_switch),data);
+	g_signal_connect(sw,"state-set",G_CALLBACK(_test_switch),wifi_info);
 		
 	//appending a the text label and the switch button to the panel
 	gtk_box_append(GTK_BOX(box),text_label);
@@ -87,10 +87,13 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 }
 
 int main(int narg , char *carg[]){
-	wifi_data data={NULL,NULL};
+	wifi_part wifi_info={NULL,NULL};
+
 	GtkApplication *widget;	
 	widget=gtk_application_new("KuriSWAY.c",G_APPLICATION_DEFAULT_FLAGS);
-	g_signal_connect(widget,"activate",G_CALLBACK(activate_panel),&data);
+
+	g_signal_connect(widget,"activate",G_CALLBACK(activate_panel),&wifi_info);
+
 	int status=g_application_run(G_APPLICATION(widget),narg,carg);
 	g_object_unref(widget);
 	return status;
