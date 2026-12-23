@@ -92,7 +92,7 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 
 	GtkWidget *wifi_widget=gtk_application_window_new(wifi_panel);
 
-	//gtk_window_set_default_size(GTK_WINDOW(wifi_widget),350,280);	
+	gtk_window_set_default_size(GTK_WINDOW(wifi_widget),100,80);	
 	GtkWindow *wifi_window=GTK_WINDOW(wifi_widget);
 	
 	//Creating essential layer for the panel
@@ -104,7 +104,7 @@ void activate_panel(GtkApplication *wifi_panel,gpointer user_data){
 	//Creating anchor on top right cuz the panel will be there
 	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_TOP,TRUE);
 	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
-	gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);	
+	//gtk_layer_set_anchor(wifi_window,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);	
 	
 	//text label
 	GtkWidget *text_label=gtk_label_new("WIFI      ");
