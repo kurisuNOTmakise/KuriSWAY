@@ -15,6 +15,7 @@ typedef struct{
 
 void airplane_button(GtkButton *airplane_button);
 
+//this function is just for trial xD 
 void activate_wifi(GtkButton *wifi_connected,gpointer user_data){
 	(void)wifi_connected;
 	const char *id=(const char *)user_data;
