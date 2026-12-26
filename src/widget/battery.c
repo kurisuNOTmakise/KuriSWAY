@@ -61,7 +61,8 @@ void activate_panel(GtkApplication *battery_percentage,gpointer user_data){
 	gtk_layer_init_for_window(battery_window);
 	gtk_layer_set_layer(battery_window,GTK_LAYER_SHELL_LAYER_TOP);
 	gtk_layer_auto_exclusive_zone_enable(battery_window);
-	gtk_layer_set_anchor(battery_window,GTK_LAYER_SHELL_EDGE_TOP,TRUE);	
+	gtk_layer_set_anchor(battery_window,GTK_LAYER_SHELL_EDGE_TOP,TRUE);
+	gtk_layer_set_anchor(battery_window,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);	
 	
 	GtkWidget *battery_label=gtk_label_new("");
         gtk_widget_add_css_class(battery_label,"battery label");

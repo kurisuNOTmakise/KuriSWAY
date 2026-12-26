@@ -30,8 +30,8 @@ void time_panel(GtkApplication *time_panel,gpointer user_data){
 	gtk_layer_auto_exclusive_zone_enable(time_window);
 
 	gtk_layer_set_anchor(time_window,GTK_LAYER_SHELL_EDGE_TOP,TRUE);
-        gtk_layer_set_anchor(time_window,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
-        gtk_layer_set_anchor(time_window,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);
+    //    gtk_layer_set_anchor(time_window,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
+  //      gtk_layer_set_anchor(time_window,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);
 	GtkWidget *time_label=gtk_label_new("");
 	gtk_widget_add_css_class(time_label,"panel_clock");
 
