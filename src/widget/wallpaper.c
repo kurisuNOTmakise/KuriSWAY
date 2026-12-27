@@ -1,30 +1,61 @@
 #include <gtk/gtk.h>
 #include <gtk4-layer-shell.h>
+#include <dirrenth>
+#include <string.h>
+
+
+#define BUFF 100
+#define NUMLIST 20;
+
+typedef struct{
+	GtkApplication *main_window;
+	GtkWidget *wallpaper;
+}wallpaper_data;
+
+void wallpaper_selection(GtkApplication *wallpaper_list,gpointer user_data){
+	(void)*wallpaper_list;
+
+	wallpaper_data *pics_list=(wallpaper_data *)user_data;
+	
+	pics_list->wallpaper=gtk_application_window_new(pics_list->main_window);
+	gtk_window_set_default_size(GTK_WINDOW(pics_list->wallpaper),1650,1080);
+
+	gtk_widget_add_css_class(pics_list->wallpaper,"screen_wallpaper");
+
+	GtkWidget *
+
+
 
 void wallpaper_activate(GtkApplication *wallpaper_panel,gpointer user_data){
-	GtkWidget *wallpaper_frame_change=gtk_application_window_new(wallpaper_panel);
+	GtkWidget *wallpaper_frame=gtk_application_window_new(wallpaper_panel);
 	
-	GtkWidget *overlay=gtk_overlay_new();
 	GtkWindow *change_wallpaper=GTK_WINDOW(wallpaper_frame_change);
 	gtk_window_set_default_size(GTK_WINDOW(wallpaper_frame_change),1280,720);
-	
-	//This funtion is used to load a pictures 
-	GtkWidget *pictures=gtk_picture_new_for_filename("/home/kurisu/Downloads/8k-car.jpg");
-	gtk_picture_set_content_fit(GTK_PICTURE(pictures),GTK_CONTENT_FIT_COVER);
-	gtk_widget_set_hexpand(pictures,TRUE);
-	gtk_widget_set_vexpand(pictures,TRUE);
-	
-	gtk_overlay_set_child(GTK_OVERLAY(overlay),pictures);
-	gtk_widget_add_css_class(pictures,"wallpaper");
-	
-	GtkWidget *ui_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,10);
-	GtkWidget *button=gtk_button_new_with_label("Click Me");
-	gtk_box_append(GTK_BOX(ui_box),button);
-	gtk_overlay_add_overlay(GTK_OVERLAY(overlay),ui_box);
-	gtk_window_set_child(GTK_WINDOW(change_wallpaper),pictures);
-	gtk_window_present(GTK_WINDOW(change_wallpaper));
-}
 
+	//getting all pictures into an array of strings
+	char wallpaper[NUMLIST][BUFF];
+	char pictures_dir="/usr/share/kurisway/wallpaper/";
+	DIR *wallpaper_dir=opendir(pictures_dir);
+	if(wallpaper_dir==NULL){
+		perror("opendir");
+		return;
+	}
+	int i=0;
+	dirent *wallpaper_name;
+
+	while((wallpaper_name=readdir(src_dir))!=NULL){
+		if(strcmp(wallpaper_name->d_name,"."!=0 && strcmp(wallpaper_name->d_name,"..")!=0){
+			sprintf(wallpaper[i],"%s%s",pictures_dir,wallpaper_name->d_name);
+			i++;
+		}
+	}
+	size_t n=i;
+	
+	GtkWidget *main_box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,10);
+	GtkWidget *left_box=gkt_box_new(GTK_ORIENTATION_VETICATL,2n)
+	GtkWidget *right_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,2n);	
+	
+}
 int main (int narg,char *carg[]){
         GtkApplication *menu;
 
