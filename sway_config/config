@@ -1,0 +1,16 @@
+#this is a sway configuration by Kurisu_has (main contributor of KuriSWAY)
+
+#Feel free to edit what you want here <3 
+
+exec time_panel
+exec wallpaper_kurisway 2> /dev/null
+
+#button variable
+set $term kitty
+set $mod Mod4
+
+#keybinding
+bindsym $mod+t exec $term
+bindsym $mod+Shift+e  exec swaynag -t warning -m 'Exit sway?' -B 'Yes' 'swaymsg exit'
+bindsym $mod+p exec kurisway_wallpaper
+bindsym $mod+Shift+p exec killall kurisway_wallpaper
