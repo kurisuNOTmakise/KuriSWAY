@@ -15,16 +15,16 @@ default_border pixel 2
 default_floating_border pixel 2
 
 # Window Action and Managements
-bindsym Alt+<F4> kill
+bindsym Alt+Shift kill
 bindsym $mod+f fullscreen toogle
 bindsym $mod+space focus mode_toogle
 bindsym $mod+shift+space floating toogle
 
 #Focusing the Window
-bindysm $mod+h moveleft
-bindysm $mod+j move down
-bindysm $mod+k move up
-bindysm $mod+l move right
+bindsym $mod+h moveleft
+bindsym $mod+j move down
+bindsym $mod+k move up
+bindsym $mod+l move right
 
 #Workspaces
 bindsym $mod+1 workspace number 1
