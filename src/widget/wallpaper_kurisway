@@ -1,0 +1,10 @@
+### KuriSWAY ###
+
+#!/bin/sh
+
+###this script is used to load the wallpaper on the beginning of sway
+
+PICTURE_PATH=$(tr -d '\n' <  $HOME/.last_wallpaper)
+swaymsg "output * bg \"$PICTURE_PATH\" fill"
+
+

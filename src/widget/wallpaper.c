@@ -1,21 +1,51 @@
 #include <gtk/gtk.h>
-#include <gtk4-layer-shell.h>
 #include <dirent.h>
 #include <string.h>
+#include <gtk4-layer-shell.h>
+#include <stdlib.h>
 
-
-#define BUFF 100
-#define NUMLIST 20
+#define BUFF 512
+#define NUMLIST 100
 typedef struct dirent dirent;
+
 typedef struct{
 	GtkApplication *main_window;
 	GtkWidget *wallpaper;
 }wallpaper_data;
 
+static void wallpaper_selected(GtkButton *clicked,gpointer user_data){
+	const char *image=(const char* )user_data;
+	GError *err=NULL;
+	char *cmd=g_strdup_printf("swaymsg output \"*\" bg \"%s\" fill",image);
+
+	g_print("Running : %s\n",cmd);
+	
+	if (!g_spawn_command_line_async(cmd, &err)) {
+        	g_printerr("Failed to spawn: %s\n", err->message);
+        	g_error_free(err);
+    	}
+	g_free(cmd);
+
+	remove("/home/kurisu/.last_wallpaper");
+
+	FILE *fd_last_wallpaper=fopen("/home/kurisu/.last_wallpaper","a+");
+	
+	if(fd_last_wallpaper==NULL){
+		perror("fopen");
+		exit(-1);
+	}
+	
+	fprintf(fd_last_wallpaper,"%s",image);
+	
+	fclose(fd_last_wallpaper);
+}	
+
 void wallpaper_activate(GtkApplication *wallpaper_panel,gpointer user_data){
 	GtkWidget *wallpaper_frame=gtk_application_window_new(wallpaper_panel);
-	
+
 	GtkWindow *change_wallpaper=GTK_WINDOW(wallpaper_frame);
+	gtk_layer_init_for_window(change_wallpaper);
+	
 	gtk_window_set_default_size(GTK_WINDOW(wallpaper_frame),1280,720);
 
 	//getting all pictures into an array of strings
@@ -44,14 +74,26 @@ void wallpaper_activate(GtkApplication *wallpaper_panel,gpointer user_data){
 	GtkWidget *main_box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,1000);
 	GtkWidget *left_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,2*n);
 	GtkWidget *right_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,2*n);
+	
+	//creating the same css style for the 3 box 
+	gtk_widget_add_css_class(main_box,"wallpapers_box");
+	gtk_widget_add_css_class(left_box,"wallpapers_box");
+	gtk_widget_add_css_class(right_box,"wallpapers_box");
 
 	GtkWidget *switch_wallpaper_button[NUMLIST];
 	
 	for(i=0;i<n;i++){
 		switch_wallpaper_button[i]=gtk_button_new();
-		gtk_widget_set_size_request(switch_wallpaper_button[i],100,75);
+
+		gtk_widget_add_css_class(switch_wallpaper_button[i],"wallpapers");
+		gtk_widget_set_size_request(switch_wallpaper_button[i],200,120);
+		
 		GtkWidget *wallpaper_image=gtk_picture_new_for_filename(wallpaper[i]);
+		gtk_picture_set_can_shrink(GTK_PICTURE(wallpaper_image),TRUE);
+		gtk_picture_set_content_fit(GTK_PICTURE(wallpaper_image),GTK_CONTENT_FIT_COVER);
+
 		gtk_button_set_child(GTK_BUTTON(switch_wallpaper_button[i]),wallpaper_image);
+		g_signal_connect_data(switch_wallpaper_button[i],"clicked",G_CALLBACK(wallpaper_selected),g_strdup(wallpaper[i]),(GClosureNotify)g_free,0);	
 		if(i<10){
 			gtk_box_append(GTK_BOX(left_box),switch_wallpaper_button[i]);
 		}
@@ -59,7 +101,6 @@ void wallpaper_activate(GtkApplication *wallpaper_panel,gpointer user_data){
 			gtk_box_append(GTK_BOX(right_box),switch_wallpaper_button[i]);
 		}
 	}
-	gtk_box_append(GTK_BOX(main_box),NULL);
 	gtk_box_append(GTK_BOX(main_box),left_box);
 	gtk_box_append(GTK_BOX(main_box),right_box);
 
