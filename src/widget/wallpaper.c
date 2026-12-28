@@ -26,9 +26,22 @@ static void wallpaper_selected(GtkButton *clicked,gpointer user_data){
     	}
 	g_free(cmd);
 
-	remove("/home/kurisu/.last_wallpaper");
+	//getting the home directory
+	const char *HOME=getenv("HOME");
+	if(HOME==NULL){
+		g_print("error retrieving HOME");
+		exit(1);
+	}
+	
+	char last_wallpaper[BUFF];
+	sprintf(last_wallpaper,"%s/.last_wallpaper",HOME);
+	
+	last_wallpaper[strcspn(last_wallpaper,"\n")]='\0';
 
-	FILE *fd_last_wallpaper=fopen("/home/kurisu/.last_wallpaper","a+");
+	// I dunno if this technique is reliable but i think that 's the only i can think to truncate a file xD
+	remove(last_wallpaper); //deleting the file
+
+	FILE *fd_last_wallpaper=fopen(last_wallpaper,"a+"); //opening and creating a new one xD
 	
 	if(fd_last_wallpaper==NULL){
 		perror("fopen");
@@ -44,6 +57,15 @@ void wallpaper_activate(GtkApplication *wallpaper_panel,gpointer user_data){
 	GtkWidget *wallpaper_frame=gtk_application_window_new(wallpaper_panel);
 
 	GtkWindow *change_wallpaper=GTK_WINDOW(wallpaper_frame);
+
+	//window scroll bar creation
+	GtkWidget *scroll_bar=gtk_scrolled_window_new();
+	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll_bar),GTK_POLICY_NEVER,GTK_POLICY_AUTOMATIC);
+
+	gtk_widget_set_hexpand(scroll_bar,TRUE);
+	gtk_widget_set_vexpand(scroll_bar,TRUE);
+	
+
 	gtk_layer_init_for_window(change_wallpaper);
 	
 	gtk_window_set_default_size(GTK_WINDOW(wallpaper_frame),1280,720);
@@ -103,8 +125,9 @@ void wallpaper_activate(GtkApplication *wallpaper_panel,gpointer user_data){
 	}
 	gtk_box_append(GTK_BOX(main_box),left_box);
 	gtk_box_append(GTK_BOX(main_box),right_box);
+	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll_bar),main_box);
 
-	gtk_window_set_child(GTK_WINDOW(change_wallpaper),main_box);
+	gtk_window_set_child(GTK_WINDOW(change_wallpaper),scroll_bar);
 	gtk_window_present(GTK_WINDOW(change_wallpaper));						
 }
 int main (int narg,char *carg[]){
