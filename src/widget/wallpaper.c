@@ -58,17 +58,13 @@ void wallpaper_activate(GtkApplication *wallpaper_panel,gpointer user_data){
 
 	GtkWindow *change_wallpaper=GTK_WINDOW(wallpaper_frame);
 
+	gtk_window_fullscreen(GTK_WINDOW(wallpaper_frame));
 	//window scroll bar creation
 	GtkWidget *scroll_bar=gtk_scrolled_window_new();
 	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll_bar),GTK_POLICY_NEVER,GTK_POLICY_AUTOMATIC);
 
 	gtk_widget_set_hexpand(scroll_bar,TRUE);
-	gtk_widget_set_vexpand(scroll_bar,TRUE);
-	
-
-	gtk_layer_init_for_window(change_wallpaper);
-	
-	gtk_window_set_default_size(GTK_WINDOW(wallpaper_frame),1280,720);
+	gtk_widget_set_vexpand(scroll_bar,TRUE);	
 
 	//getting all pictures into an array of strings
 	char wallpaper[NUMLIST][BUFF];
@@ -93,7 +89,7 @@ void wallpaper_activate(GtkApplication *wallpaper_panel,gpointer user_data){
 
 	size_t  n=i;
 	
-	GtkWidget *main_box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,1000);
+	GtkWidget *main_box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,500);
 	GtkWidget *left_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,2*n);
 	GtkWidget *right_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,2*n);
 	
@@ -108,7 +104,7 @@ void wallpaper_activate(GtkApplication *wallpaper_panel,gpointer user_data){
 		switch_wallpaper_button[i]=gtk_button_new();
 
 		gtk_widget_add_css_class(switch_wallpaper_button[i],"wallpapers");
-		gtk_widget_set_size_request(switch_wallpaper_button[i],200,120);
+		gtk_widget_set_size_request(switch_wallpaper_button[i],250,120);
 		
 		GtkWidget *wallpaper_image=gtk_picture_new_for_filename(wallpaper[i]);
 		gtk_picture_set_can_shrink(GTK_PICTURE(wallpaper_image),TRUE);
