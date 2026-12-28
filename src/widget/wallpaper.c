@@ -1,60 +1,70 @@
 #include <gtk/gtk.h>
 #include <gtk4-layer-shell.h>
-#include <dirrenth>
+#include <dirent.h>
 #include <string.h>
 
 
 #define BUFF 100
-#define NUMLIST 20;
-
+#define NUMLIST 20
+typedef struct dirent dirent;
 typedef struct{
 	GtkApplication *main_window;
 	GtkWidget *wallpaper;
 }wallpaper_data;
 
-void wallpaper_selection(GtkApplication *wallpaper_list,gpointer user_data){
-	(void)*wallpaper_list;
-
-	wallpaper_data *pics_list=(wallpaper_data *)user_data;
-	
-	pics_list->wallpaper=gtk_application_window_new(pics_list->main_window);
-	gtk_window_set_default_size(GTK_WINDOW(pics_list->wallpaper),1650,1080);
-
-	gtk_widget_add_css_class(pics_list->wallpaper,"screen_wallpaper");
-
-	GtkWidget *
-
-
-
 void wallpaper_activate(GtkApplication *wallpaper_panel,gpointer user_data){
 	GtkWidget *wallpaper_frame=gtk_application_window_new(wallpaper_panel);
 	
-	GtkWindow *change_wallpaper=GTK_WINDOW(wallpaper_frame_change);
-	gtk_window_set_default_size(GTK_WINDOW(wallpaper_frame_change),1280,720);
+	GtkWindow *change_wallpaper=GTK_WINDOW(wallpaper_frame);
+	gtk_window_set_default_size(GTK_WINDOW(wallpaper_frame),1280,720);
 
 	//getting all pictures into an array of strings
 	char wallpaper[NUMLIST][BUFF];
-	char pictures_dir="/usr/share/kurisway/wallpaper/";
+	char pictures_dir[]="/usr/share/kurisway/wallpaper/";
 	DIR *wallpaper_dir=opendir(pictures_dir);
+	
 	if(wallpaper_dir==NULL){
 		perror("opendir");
 		return;
 	}
-	int i=0;
+
+	size_t i=0;
 	dirent *wallpaper_name;
 
-	while((wallpaper_name=readdir(src_dir))!=NULL){
-		if(strcmp(wallpaper_name->d_name,"."!=0 && strcmp(wallpaper_name->d_name,"..")!=0){
+	while((wallpaper_name=readdir(wallpaper_dir))!=NULL){
+		if(strcmp(wallpaper_name->d_name,".")!=0 && strcmp(wallpaper_name->d_name,"..")!=0){
 			sprintf(wallpaper[i],"%s%s",pictures_dir,wallpaper_name->d_name);
 			i++;
 		}
 	}
-	size_t n=i;
+	closedir(wallpaper_dir);
+
+	size_t  n=i;
 	
-	GtkWidget *main_box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,10);
-	GtkWidget *left_box=gkt_box_new(GTK_ORIENTATION_VETICATL,2n)
-	GtkWidget *right_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,2n);	
+	GtkWidget *main_box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,1000);
+	GtkWidget *left_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,2*n);
+	GtkWidget *right_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,2*n);
+
+	GtkWidget *switch_wallpaper_button[NUMLIST];
 	
+	for(i=0;i<n;i++){
+		switch_wallpaper_button[i]=gtk_button_new();
+		gtk_widget_set_size_request(switch_wallpaper_button[i],100,75);
+		GtkWidget *wallpaper_image=gtk_picture_new_for_filename(wallpaper[i]);
+		gtk_button_set_child(GTK_BUTTON(switch_wallpaper_button[i]),wallpaper_image);
+		if(i<10){
+			gtk_box_append(GTK_BOX(left_box),switch_wallpaper_button[i]);
+		}
+		else{
+			gtk_box_append(GTK_BOX(right_box),switch_wallpaper_button[i]);
+		}
+	}
+	gtk_box_append(GTK_BOX(main_box),NULL);
+	gtk_box_append(GTK_BOX(main_box),left_box);
+	gtk_box_append(GTK_BOX(main_box),right_box);
+
+	gtk_window_set_child(GTK_WINDOW(change_wallpaper),main_box);
+	gtk_window_present(GTK_WINDOW(change_wallpaper));						
 }
 int main (int narg,char *carg[]){
         GtkApplication *menu;
