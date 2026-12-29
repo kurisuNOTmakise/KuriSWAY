@@ -1,44 +1,53 @@
-/* 1. Transparent window, scroll area, and viewport */
+
+/*wallpaper menu*/
+
 window.background,
 scrolledwindow,
 viewport {
-    background-color: transparent;
-    background-image: none;
+    	background-color:transparent;
+    	background-image:none;
 }
 
-/* 2. Frosted dark glass container for main_box */
 .wallpapers_box {
-    background-color: rgba(24, 24, 37, 0.55);
-    border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    padding: 24px;
-    margin: 20px;
+    	background-color:rgba(24, 24, 37, 0.55);
+    	border-radius:18px;
+    	border:1px solid rgba(255, 255, 255, 0.14);
+    	padding:24px;
+    	margin:20px;
 }
 
-/* 3. Keep inner left_box and right_box clear */
 .wallpapers_box > .wallpapers_box {
-    background-color: transparent;
-    border: none;
-    padding: 0;
-    margin: 0;
+    	background-color:transparent;
+    	border:none;
+    	padding:0;
+    	margin:0;
 }
 
-/* 4. Wallpaper thumbnail buttons */
-button.button_wallpapers {
-    background-color: rgba(49, 50, 68, 0.50);
-    border-radius: 12px;
-    border: 2px solid rgba(255, 255, 255, 0.08);
-    padding: 4px;
-    transition: all 150ms ease;
+button.button_wallpapers{
+  	background-color:rgba(49, 50, 68, 0.50);
+    	border-radius: 12px;
+    	border:2px solid rgba(255, 255, 255, 0.08);
+    	padding:4px;
+    	transition:all 150ms ease;
 }
 
 button.button_wallpapers:hover {
-    border-color: #89b4fa;
-    background-color: rgba(137, 180, 250, 0.25);
+    	border-color:#89b4fa;
+    	background-color:rgba(137, 180, 250, 0.25);
 }
 
-/* 5. Rounded corners on the GtkPicture inside each button */
 button.button_wallpapers picture {
-    border-radius: 8px;
+    	border-radius: 8px;
 }
 
+
+/*time panel*/
+
+.time_label{
+	background-color:rgba(24,24,37,0.55);
+	color:#cdd6f4;
+	border-radius:12px;
+	border:1px solid rgba(255, 255, 255, 0.14);
+	padding:6px 14px;
+	font-weight:bold;
+}
