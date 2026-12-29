@@ -37,6 +37,14 @@ bindsym $mod+t exec $term
 bindsym $mod+Shift+e  exec swaynag -t warning -m 'Exit sway?' -B 'Yes' 'swaymsg exit'
 bindsym $mod+p exec kurisway_wallpaper
 bindsym $mod+Shift+p exec killall kurisway_wallpaper
+bindsym $mod+Shift+f exec firefox
+#Window blur 
+
+blur enable
+blur_passes 3
+blur_radius 6
+
+for_window [app_id="kurisway_wallpaper.org"] floating enable , blur enable , border none
 
 #Reloading this config
 
