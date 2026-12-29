@@ -45,7 +45,7 @@ blur_passes 3
 blur_radius 6
 
 for_window [app_id="kurisway_wallpaper.org"] floating enable , blur enable , border none
-
+for_window [app_id="kurisway_time.org"] floating enable , blur enable , border none
 #Reloading this config
 
 bindsym $mod+Shift+c reload
