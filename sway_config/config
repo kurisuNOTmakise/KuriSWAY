@@ -21,7 +21,7 @@ bindsym $mod+space focus mode_toogle
 bindsym $mod+shift+space floating toogle
 
 #Focusing the Window
-bindsym $mod+h moveleft
+bindsym $mod+h move left
 bindsym $mod+j move down
 bindsym $mod+k move up
 bindsym $mod+l move right
