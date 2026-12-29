@@ -19,7 +19,24 @@ static gboolean time_update(gpointer user_data){
 	return G_SOURCE_CONTINUE;
 }
 
+static void load_css(void){
+        GtkCssProvider *provider=gtk_css_provider_new();
+
+
+        const char *HOME=getenv("HOME");
+        if(HOME==NULL){
+                return;
+        }
+        char css_path[BUFF];
+        snprintf(css_path,BUFF,"%s/.config/sway/kurisway.css",HOME);
+        gtk_css_provider_load_from_path(provider,css_path);
+
+        gtk_style_context_add_provider_for_display(gdk_display_get_default(),GTK_STYLE_PROVIDER(provider),GTK_STYLE_PROVIDER_PRIORITY_USER);
+        g_object_unref(provider);
+}
 void time_panel(GtkApplication *time_panel,gpointer user_data){
+	load_css();
+
 	GtkWidget *time_widget=gtk_application_window_new(time_panel);
 	GtkWindow *time_window=GTK_WINDOW(time_widget);
 
@@ -46,7 +63,7 @@ void time_panel(GtkApplication *time_panel,gpointer user_data){
 int main(int narg , char *carg[]){
 
         GtkApplication *widget;
-        widget=gtk_application_new("KuriSWAY.c",G_APPLICATION_DEFAULT_FLAGS);
+        widget=gtk_application_new("kurisway_time.org",G_APPLICATION_DEFAULT_FLAGS);
 
         g_signal_connect(widget,"activate",G_CALLBACK(time_panel),NULL);
 
