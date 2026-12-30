@@ -44,10 +44,10 @@ button.button_wallpapers picture {
 /*time panel*/
 
 .time_label{
-	background-color:rgba(24,24,37,0.55);
-	color:#cdd6f4;
-	border-radius:12px;
-	border:1px solid rgba(255, 255, 255, 0.14);
-	padding:6px 14px;
-	font-weight:bold;
+		background-color:rgba(24,24,37,0.55);
+		color:#cdd6f4;
+		border-radius:12px;
+		border:1px solid rgba(255, 255, 255, 0.14);
+		padding:6px 14px;
+		font-weight:bold;
 }
