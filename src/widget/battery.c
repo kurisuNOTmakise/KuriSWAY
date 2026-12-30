@@ -39,7 +39,7 @@ static gboolean battery_update(gpointer user_data){
                 return FALSE;
         }
         
-        sprintf(label_text,"Battery = %s %%",percentage);
+        snprintf(label_text,sizeof(label_text),"Battery = %s %%",percentage);
 	
 	gtk_label_set_text(battery_label,label_text);
 	
