@@ -2,9 +2,15 @@
 #include <gtk4-layer-shell.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define BUFF 512
 #define NUMLIST 100
+
+typedef struct{
+	char *button;
+	GtkWidget *frame;
+}user_action;
 
 typedef struct{
 	char *ssid;
@@ -17,6 +23,13 @@ typedef struct{
 	GtkWidget *widget;
 	guint timeout_id;
 }next_window;
+
+//Shutdown , log out , restart 
+static void leave_action(GtkButton *leave,gpointer user_data){
+	(void)leave;
+	user_action *data=(user_action *)user_data; 
+
+}
 
 static void free_wifi_data(gpointer user_data){
 	wifi_data_connect *wifi=(wifi_data_connect*)user_data;
@@ -37,7 +50,7 @@ static void return_connexion(GObject *source_object,GAsyncResult *res,gpointer u
 		}
 	}
 	else{
-		g_printerr("connectin faile :%s\n",err->message);
+		g_printerr("connection failed :%s\n",err->message);
 		g_error_free(err);
 		gtk_widget_set_sensitive(wifi->passwd_entry,TRUE);
 	}
@@ -58,7 +71,7 @@ static void connected(GtkButton *click,gpointer user_data){
 	GSubprocess *proc=g_subprocess_newv(argv,G_SUBPROCESS_FLAGS_NONE,&err);
 	
 	if(!proc){
-		g_printerr("nmcli faile : %s \n",err->message);
+		g_printerr("nmcli failed : %s \n",err->message);
 		g_error_free(err);
 		return;
 	}
@@ -66,6 +79,22 @@ static void connected(GtkButton *click,gpointer user_data){
 	g_subprocess_wait_check_async(proc,NULL,return_connexion,wifi);	
 }
 
+static void disconnected(GtkButton *click,gpointer user_data){
+	(void)click;
+	const char *ssid=(const char *)user_data;
+	GError *err=NULL;
+
+	const char *argv[]={"nmcli","connection","down",ssid,NULL};
+	GSubprocess *proc=g_subprocess_newv(argv,G_SUBPROCESS_FLAGS_NONE,&err);
+
+	
+        if(!proc){
+                g_printerr("nmcli failed to disconnect: %s \n",err->message);
+                g_error_free(err);
+                return;
+        }
+	g_object_unref(proc);
+}
 //the popup after clicking the connect button 
 static void password_win(GtkButton *btn,gpointer user_data){
 	const char *ssid=(const char *)user_data;
@@ -132,16 +161,23 @@ static  gboolean wifi_update(gpointer user_data){
 	char wifi_connected[BUFF]={0};
 	
 	if(fgets(wifi_connected,sizeof(wifi_connected),fd_connected)==NULL){
+		wifi_connected[strcspn(wifi_connected,"\r\n")]='\0';
 		fclose(fd_connected);
 		return FALSE;
 	}
 
 	/*setting up all box needed*/
 	if(strlen(wifi_connected) > 0){
-		char *conn_text=g_strdup_printf("Connected :%s",wifi_connected);
-		GtkWidget *conn_label=gtk_label_new(conn_text);
-		gtk_box_append(wifi_name,conn_label);
-		g_free(conn_text);
+		GtkWidget *dis_btn=gtk_button_new_with_label("Disconnected");
+		GtkWidget *conn_label=gtk_label_new(wifi_connected);
+		
+		char *conn_ssid_copy=g_strdup(wifi_connected);
+		g_signal_connect_data(dis_btn,"clicked",G_CALLBACK(disconnected),conn_ssid_copy,(GClosureNotify)g_free,0);	
+		GtkWidget *connected_box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,20);
+		gtk_box_append(GTK_BOX(connected_box),conn_label);
+		gtk_box_append(GTK_BOX(connected_box),dis_btn);
+
+		gtk_box_append(wifi_name,connected_box);
 	}
 	
 	GtkWidget *available_list=gtk_box_new(GTK_ORIENTATION_VERTICAL,20);
@@ -151,18 +187,20 @@ static  gboolean wifi_update(gpointer user_data){
 	size_t line=0;
 
 	char available_wifi[NUMLIST][BUFF];
-	FILE *fd_available=fopen("/usr/share/kurisway/wifi_active","r");
+	FILE *fd_available=fopen("/usr/share/kurisway/wifi_list","r");
 	
 	if(fd_available==NULL){
 		perror("fopen");
-		return FALSE;
+		return G_SOURCE_CONTINUE;
 	}	
 
 	while(fgets(available_wifi[line],sizeof(available_wifi[line]),fd_available)!=NULL){
 		available_wifi[line][strcspn(available_wifi[line],"\r\n")]='\0';
-		if(strlen(available_wifi[line])>0)
+		if(strlen(available_wifi[line])>0){
 			line++;
+		}
 	}	
+	fclose(fd_available);
 	//Creating one by one the wifi list available	
 	for(size_t i=0;i<line;i++){
 		if(strcmp(wifi_connected,available_wifi[i])!=0){
@@ -174,6 +212,7 @@ static  gboolean wifi_update(gpointer user_data){
 			g_signal_connect_data(available_wifi_button,"clicked",G_CALLBACK(password_win),ssid_copy,(GClosureNotify)g_free,0);
 			gtk_box_append(GTK_BOX(available_wifi_box),available_wifi_name);
 			gtk_box_append(GTK_BOX(available_wifi_box),available_wifi_button);
+			gtk_box_append(wifi_name,available_wifi_box);
 		}
 					
 	}	
@@ -202,8 +241,8 @@ static void wifi_menu(GtkButton *wifi_button,gpointer user_data){
 	(void)wifi_button;
 	next_window *wifi_win=(next_window *)user_data;
 	
-	if(wifi_win->widget==NULL){
-		gtk_window_destroy(GTK_WINDOW(wifi_win->main_panel));
+	if(wifi_win->widget!=NULL){
+		gtk_window_destroy(GTK_WINDOW(wifi_win->widget));
 		return;
 	}
 	
@@ -216,18 +255,18 @@ static void wifi_menu(GtkButton *wifi_button,gpointer user_data){
 	gtk_layer_set_anchor(GTK_WINDOW(win),GTK_LAYER_SHELL_EDGE_TOP,TRUE);
 	gtk_layer_set_anchor(GTK_WINDOW(win),GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
 
-	g_signal_connect(win,"destroy",G_CALLBACK(closing_window_panel),wifi_win);	
+	g_signal_connect(win,"destroy",G_CALLBACK(closing_wifi_menu),wifi_win);	
 
 	//main box
 	GtkWidget *main_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,20);
 //	GtkWidget *wifi_airplane_button=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,20);
-	GtkWidget *wifi_name_box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,20);
+	GtkWidget *wifi_name_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,20);
 	
 	gtk_box_append(GTK_BOX(main_box),wifi_name_box);
 	gtk_window_set_child(GTK_WINDOW(win),main_box);
 	
 	wifi_update(wifi_name_box);
-	wifi_win->timeout_id=g_timeout_add_seconds(3,wifi_update,wifi_name_box);
+	wifi_win->timeout_id=g_timeout_add_seconds(1,wifi_update,wifi_name_box);
 	
 	gtk_window_present(GTK_WINDOW(win));
 	
