@@ -27,13 +27,18 @@ typedef struct{
 }next_window;
 
 //Shutdown , log out , restart 
-static void leave_action(GtkButton *leave,gpointer user_data){
+static void init_action(GtkButton *leave,gpointer user_data){
 	(void)leave;
 	user_action *data=(user_action *)user_data; 
 	GErro *err=NULL;
 	
 	char *cmd_name=strdup(data->button_name);
+
+	/*I use fork so that i can run a one minute cooldown to the shutdown option
+	i mean to create a child process to handle that option */
+	
 	pid_t pid=fork();
+	
 	if(pid<0){
 		perror("Fork");
 		return;
@@ -52,22 +57,36 @@ static void leave_action(GtkButton *leave,gpointer user_data){
 
         		g_subprocess_wait_check_async(proc,NULL,return_connexion,wifi);
 		}
-		else if(strcmp(cmd_name,"reboot")==0){
-			const char *argv[]={cmd_name,NULL};
-			
-        		GSubprocess *proc=g_subprocess_newv(argv,G_SUBPROCESS_FLAGS_NONE,&err);
-
-        		if(!proc){
-                		g_printerr("nmcli failed : %s \n",err->message);
-                		g_error_free(err);
-                		return;
-        		}
-        	g_subprocess_wait_check_async(proc,NULL,return_connexion,wifi);
-		}
 	else{
+		if(data->Widget_frame!=NULL){
+			gtk_window_destroy(GTK_WINDOW(data->Widget_frame);
+			return;
+		}		
+		GtkWidget *win=gtk_application_window_new(data->action_panel);
+		data->Widget_frame=win;
+		GtkWindow *frame=(GTK_WINDOW(data->Widget_frame));
+		gtk_window_fullscreen(frame);
 		
-		
-		
+		gtk_layer_init_for_window(frame);
+		gtk_layer_set_layer(frame,GTK_LAYER_SHELL_LAYER_OVERLAY);
+		gtk_layer_set_keyboard_mode(frame,GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE);
+
+		//anchor for the window presentation
+		gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_TOP,TRUE);
+		gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);
+		gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
+		gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_BOTTOM,TRUE);
+
+		//button for the action taken by the user
+		GtkWidget *action_chosen=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,6);
+		GtkWidget *init_btn=gtk_button_new_with_label(data->button_name);
+			
+		GtkWidget *can_btn=gtk_button_new_with_label("Cancel");
+
+		gtk_box_append(GTK_BOX(action_chosen),init_btn);
+		gtk_box_append(GTK_BOX(action_chosen),can_btn);
+	}
+
 }
 
 static void free_wifi_data(gpointer user_data){
