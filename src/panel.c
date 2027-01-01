@@ -8,7 +8,7 @@
 #define NUMLIST 100
 
 typedef struct{
-	char *button;
+	char *button_name;
 	GtkWidget *frame;
 }user_action;
 
@@ -28,7 +28,34 @@ typedef struct{
 static void leave_action(GtkButton *leave,gpointer user_data){
 	(void)leave;
 	user_action *data=(user_action *)user_data; 
+	GErro *err=NULL;
+	
+	char *cmd_name=strdup(data->button_name);
+	
+	if(strcmp(cmd_name,"shutdown")==0){
+		const char *argv[]={cmd_name ,"1",NULL};
+		
+        	GSubprocess *proc=g_subprocess_newv(argv,G_SUBPROCESS_FLAGS_NONE,&err);
 
+        	if(!proc){
+                	g_printerr("nmcli failed : %s \n",err->message);
+                	g_error_free(err);
+                return;
+        	}
+        	g_subprocess_wait_check_async(proc,NULL,return_connexion,wifi);
+	}
+	else if(strcmp(cmd_name,"reboot")==0){
+		const char *argv[]={cmd_name,NULL};
+		
+        	GSubprocess *proc=g_subprocess_newv(argv,G_SUBPROCESS_FLAGS_NONE,&err);
+
+        	if(!proc){
+                	g_printerr("nmcli failed : %s \n",err->message);
+                	g_error_free(err);
+                	return;
+        	}
+        	g_subprocess_wait_check_async(proc,NULL,return_connexion,wifi);
+	}
 }
 
 static void free_wifi_data(gpointer user_data){
@@ -213,6 +240,9 @@ static  gboolean wifi_update(gpointer user_data){
 			gtk_box_append(GTK_BOX(available_wifi_box),available_wifi_name);
 			gtk_box_append(GTK_BOX(available_wifi_box),available_wifi_button);
 			gtk_box_append(wifi_name,available_wifi_box);
+		}
+		else{
+			continue;
 		}
 					
 	}	
