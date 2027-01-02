@@ -12,7 +12,7 @@ typedef struct{
 	char *button_name;
 	GtkApplication *action_panel;
 	GtkWidget *Widget_frame;
-}user_action;
+}init_action;
 
 typedef struct{
 	char *ssid;
@@ -26,14 +26,52 @@ typedef struct{
 	guint timeout_id;
 }next_window;
 
-//Shutdown , log out , restart 
-static void init_action(GtkButton *leave,gpointer user_data){
-	(void)leave;
-	user_action *data=(user_action *)user_data; 
-	GErro *err=NULL;
-	
-	char *cmd_name=strdup(data->button_name);
 
+
+//init action
+static void shut_log(GtkButton *init_btn,gpointer user_data){
+	(void)init_btn;
+	init_action *data=(init_action*)user_data;
+	GError *err=NULL;
+	const char *cmd=strdup(data->button_name);
+	
+	if(strcmp(cmd,"shutdown")==0){
+		const char *carg[]={cmd,"-h","now",NULL};	
+        	GSubprocess *proc=g_subprocess_newv(carg,G_SUBPROCESS_FLAGS_NONE,&err);
+
+		if(!proc){
+               		g_printerr("nmcli failed : %s \n",err->message);
+               		g_error_free(err);
+               		return;
+       		}
+		g_object_unref(proc);
+	}
+	else if(strcmp(cmd,"logout")==0){
+		const char *user=getenv("USER");
+		if(user==NULL){
+			perror("getenv-user");
+			return;
+		}
+		const char *carg[]={"pkill","-KILL","-u","user",NULL};	
+        	GSubprocess *proc=g_subprocess_newv(carg,G_SUBPROCESS_FLAGS_NONE,&err);
+
+		if(!proc){
+               		g_printerr("nmcli failed : %s \n",err->message);
+               		g_error_free(err);
+               		return;
+       		}
+		g_object_unref(proc);
+	}	
+}
+
+//Shutdown , log out , restart 
+static void user_init(GtkButton *leave,gpointer user_data){
+	(void)leave;
+	init_action *data=(init_action *)user_data; 
+	GError *err=NULL;
+	
+	//const char *button_name=(const char *)user_data;
+	char cmd_name[]="shutdown";
 	/*I use fork so that i can run a one minute cooldown to the shutdown option
 	i mean to create a child process to handle that option */
 	
@@ -45,48 +83,95 @@ static void init_action(GtkButton *leave,gpointer user_data){
 	}
 	else if(pid==0){
 		if(strcmp(cmd_name,"shutdown")==0){
-			const char *argv[]={cmd_name ,"1",NULL};
+			const char *carg[]={cmd_name ,"-h","1",NULL};
 		
-        		GSubprocess *proc=g_subprocess_newv(argv,G_SUBPROCESS_FLAGS_NONE,&err);
+        		GSubprocess *proc=g_subprocess_newv(carg,G_SUBPROCESS_FLAGS_NONE,&err);
 
         		if(!proc){
                 		g_printerr("nmcli failed : %s \n",err->message);
                 		g_error_free(err);
-                	return;
+                		return;
         		}
-
-        		g_subprocess_wait_check_async(proc,NULL,return_connexion,wifi);
+			g_object_unref(proc);
 		}
-	else{
-		if(data->Widget_frame!=NULL){
-			gtk_window_destroy(GTK_WINDOW(data->Widget_frame);
-			return;
-		}		
-		GtkWidget *win=gtk_application_window_new(data->action_panel);
-		data->Widget_frame=win;
-		GtkWindow *frame=(GTK_WINDOW(data->Widget_frame));
-		gtk_window_fullscreen(frame);
-		
-		gtk_layer_init_for_window(frame);
-		gtk_layer_set_layer(frame,GTK_LAYER_SHELL_LAYER_OVERLAY);
-		gtk_layer_set_keyboard_mode(frame,GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE);
-
-		//anchor for the window presentation
-		gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_TOP,TRUE);
-		gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);
-		gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
-		gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_BOTTOM,TRUE);
-
-		//button for the action taken by the user
-		GtkWidget *action_chosen=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,6);
-		GtkWidget *init_btn=gtk_button_new_with_label(data->button_name);
-			
-		GtkWidget *can_btn=gtk_button_new_with_label("Cancel");
-
-		gtk_box_append(GTK_BOX(action_chosen),init_btn);
-		gtk_box_append(GTK_BOX(action_chosen),can_btn);
 	}
+	else{
+		if(strcmp(cmd_name,"shutdown")){
+			if(data->Widget_frame!=NULL){
+				gtk_window_destroy(GTK_WINDOW(data->Widget_frame));
+				return;
+			}	
+			
+			GtkWidget *win=gtk_application_window_new(data->action_panel);
+			data->Widget_frame=win;
+			GtkWindow *frame=(GTK_WINDOW(data->Widget_frame));
+			gtk_window_fullscreen(frame);
+			
+			//creatin' a shell layer
+			gtk_layer_init_for_window(frame);
+			gtk_layer_set_layer(frame,GTK_LAYER_SHELL_LAYER_OVERLAY);
+			gtk_layer_set_keyboard_mode(frame,GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE);
 
+			//anchor for the window presentation
+			gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_TOP,TRUE);
+			gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);
+			gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
+			gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_BOTTOM,TRUE);
+
+			//button for the action taken by the user
+			GtkWidget *shut_down=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,8);
+			GtkWidget *btn=gtk_button_new_with_label(cmd_name);	
+			GtkWidget *can_btn=gtk_button_new_with_label("Cancel");
+	
+			gtk_box_append(GTK_BOX(shut_down),btn);
+			gtk_box_append(GTK_BOX(shut_down),can_btn);
+
+			gtk_window_set_child(frame,shut_down);
+			gtk_window_present(frame);
+		}
+		else if(strcmp(cmd_name,"log out")==0){
+			
+			if(data->Widget_frame!=NULL){
+				gtk_window_destroy(GTK_WINDOW(data->Widget_frame));
+				return;
+			}
+
+			GtkWidget *win=gtk_application_window_new(data->action_panel);
+			data->Widget_frame=win;
+			GtkWindow *frame=(GTK_WINDOW(data->Widget_frame));
+			gtk_window_fullscreen(frame);
+			
+			gtk_layer_init_for_window(frame);
+			gtk_layer_set_layer(frame,GTK_LAYER_SHELL_LAYER_OVERLAY);
+			gtk_layer_set_keyboard_mode(frame,GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE);
+
+			gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_TOP,TRUE);
+			gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_LEFT,TRUE);
+			gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
+			gtk_layer_set_anchor(frame,GTK_LAYER_SHELL_EDGE_BOTTOM,TRUE);
+		
+			GtkWidget *logout=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,8);
+			GtkWidget *btn=gtk_button_new_with_label(cmd_name);
+			GtkWidget *can_btn=gtk_button_new_with_label("Cancel");
+
+			gtk_box_append(GTK_BOX(logout),btn);
+			gtk_box_append(GTK_BOX(logout),can_btn);
+
+			gtk_window_set_child(frame,logout);
+			gtk_window_present(frame);	
+		}
+	
+		else{
+			const char *carg[]={cmd_name,NULL};
+        		GSubprocess *proc=g_subprocess_newv(carg,G_SUBPROCESS_FLAGS_NONE,&err);
+        		if(!proc){
+                		g_printerr("nmcli failed : %s \n",err->message);
+	        		g_error_free(err);
+                		return;
+        		}
+			g_object_unref(proc);
+		}	
+	}
 }
 
 static void free_wifi_data(gpointer user_data){
@@ -124,9 +209,9 @@ static void connected(GtkButton *click,gpointer user_data){
 	
 	//char *connect_cmd=g_strdup_printf("nmcli dev wifi connect %s password %s",wifi_name,passwd);
 	
-	const char *argv[]={"nmcli","dev","wifi","connect",wifi->ssid,"password",passwd,NULL};
+	const char *carg[]={"nmcli","dev","wifi","connect",wifi->ssid,"password",passwd,NULL};
 	
-	GSubprocess *proc=g_subprocess_newv(argv,G_SUBPROCESS_FLAGS_NONE,&err);
+	GSubprocess *proc=g_subprocess_newv(carg,G_SUBPROCESS_FLAGS_NONE,&err);
 	
 	if(!proc){
 		g_printerr("nmcli failed : %s \n",err->message);
@@ -142,8 +227,8 @@ static void disconnected(GtkButton *click,gpointer user_data){
 	const char *ssid=(const char *)user_data;
 	GError *err=NULL;
 
-	const char *argv[]={"nmcli","connection","down",ssid,NULL};
-	GSubprocess *proc=g_subprocess_newv(argv,G_SUBPROCESS_FLAGS_NONE,&err);
+	const char *carg[]={"nmcli","connection","down",ssid,NULL};
+	GSubprocess *proc=g_subprocess_newv(carg,G_SUBPROCESS_FLAGS_NONE,&err);
 
 	
         if(!proc){
@@ -336,7 +421,7 @@ static void wifi_menu(GtkButton *wifi_button,gpointer user_data){
 static void Panel_menu(GtkButton *click,gpointer user_data){
 	(void)click;
 	next_window *panel_window=(next_window *)user_data;
-	
+
 	if(panel_window->widget != NULL){
 		gtk_window_destroy(GTK_WINDOW(panel_window->widget));
 		return;
@@ -352,41 +437,21 @@ static void Panel_menu(GtkButton *click,gpointer user_data){
 
 	gtk_layer_init_for_window(second_win);
 	gtk_layer_set_layer(second_win,GTK_LAYER_SHELL_LAYER_OVERLAY);
-	//gtk_layer_auto_exclusive_zone_enable(second_win);
+
 	gtk_layer_set_anchor(second_win,GTK_LAYER_SHELL_EDGE_TOP,TRUE);
         gtk_layer_set_anchor(second_win,GTK_LAYER_SHELL_EDGE_RIGHT,TRUE);
-        gtk_layer_set_anchor(second_win,GTK_LAYER_SHELL_EDGE_BOTTOM,TRUE);
 	
-	GtkWidget *main_box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,24);
-
-	gtk_widget_set_halign(main_box,GTK_ALIGN_CENTER);
-	gtk_widget_set_valign(main_box,GTK_ALIGN_CENTER);
-	GtkWidget *left_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,20);
-	GtkWidget *right_box=gtk_box_new(GTK_ORIENTATION_VERTICAL,20);
-
-	//left box menu
-
-	//WIFI
-
-	/*I will not add the connect button*/
-
-	GtkWidget *wifi_box_menu=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,24);
-	GtkWidget *wifi_button=gtk_button_new();
-	gtk_widget_set_size_request(wifi_button,2,1);
-	GtkWidget *wifi_icon=gtk_image_new_from_file("../icon/wifi.png");
-	gtk_image_set_pixel_size(GTK_IMAGE(wifi_icon),18);
+	GtkWidget *main_box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,12);
+	char shut_down[]="shutdown";
+	init_action *data=NULL;
 	
-	//wifi button
-	gtk_button_set_child(GTK_BUTTON(wifi_button),wifi_icon);
-	gtk_box_append(GTK_BOX(left_box),wifi_button);
-	
-	//wifi name
-	gtk_box_append(GTK_BOX(main_box),left_box);
-	gtk_box_append(GTK_BOX(main_box),right_box);
+	data->button_name=strdup(shut_down);
 
-	gtk_window_set_child(GTK_WINDOW(panel_window->widget),main_box);
-	gtk_window_present(GTK_WINDOW(panel_window->widget));
-
+	GtkWidget *sdown_btn=gtk_button_new_with_label(shut_down);
+	g_signal_connect_data(sdown_btn,"clicked",G_CALLBACK(user_init),data,(GClosureNotify)g_free,0);
+	gtk_box_append(GTK_BOX(main_box),sdown_btn);
+	gtk_window_set_child(second_win,main_box);
+	gtk_window_present(second_win);
 }
 			
 void panel_activate(GtkApplication *panel,gpointer user_data){
